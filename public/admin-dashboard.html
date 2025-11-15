@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - TNP Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+        }
+        .navbar {
+            background: #343a40;
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h1 {
+            font-size: 24px;
+        }
+        .logout-btn {
+            background: white;
+            color: #343a40;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-card h3 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .stat-card p {
+            font-size: 14px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #343a40;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #23272b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #343a40;
+            color: white;
+        }
+        .approve-btn {
+            background: #28a745;
+            padding: 5px 15px;
+            font-size: 12px;
+        }
+        .approve-btn:hover {
+            background: #218838;
+        }
+        .company-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .company-card h3 {
+            color: #343a40;
+            margin-bottom: 10px;
+        }
+        .message {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .login-section {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div id="loginSection" class="login-section">
+        <h1 style="text-align: center; margin-bottom: 30px;">Admin Login</h1>
+        <div id="loginMessage" class="message" style="display: none;"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="loginEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" id="loginPassword" required>
+            </div>
+            <button type="submit" style="width: 100%;">Login</button>
+        </form>
+    </div>
+
+    <div id="dashboardSection" style="display: none;">
+        <div class="navbar">
+            <h1>Admin Dashboard</h1>
+            <div>
+                <span id="adminName"></span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="section">
+                <h2>Placement Statistics</h2>
+                <div class="stats" id="stats"></div>
+            </div>
+
+            <div class="section">
+                <h2>Pending Company Approvals</h2>
+                <div id="pendingCompanies"></div>
+            </div>
+
+            <div class="section">
+                <h2>All Companies</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Jobs Posted</th>
+                        </tr>
+                    </thead>
+                    <tbody id="companiesList"></tbody>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>All Students</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Roll No</th>
+                            <th>Branch</th>
+                            <th>CGPA</th>
+                            <th>Applications</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsList"></tbody>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>Schedule Recruitment Drive</h2>
+                <div id="driveMessage"></div>
+                <div class="form-group">
+                    <label>Select Company:</label>
+                    <select id="driveCompany"></select>
+                </div>
+                <div class="form-group">
+                    <label>Drive Name:</label>
+                    <input type="text" id="driveName" placeholder="e.g., Campus Recruitment 2024">
+                </div>
+                <div class="form-group">
+                    <label>Drive Date & Time:</label>
+                    <input type="datetime-local" id="driveDate">
+                </div>
+                <div class="form-group">
+                    <label>Venue:</label>
+                    <input type="text" id="driveVenue" placeholder="e.g., Auditorium A">
+                </div>
+                <button onclick="scheduleDrive()">Schedule Drive</button>
+            </div>
+
+            <div class="section">
+                <h2>Generate Offer Letter</h2>
+                <div id="offerMessage"></div>
+                <div class="form-group">
+                    <label>Student Email:</label>
+                    <input type="email" id="studentEmail" placeholder="Enter student email">
+                </div>
+                <div class="form-group">
+                    <label>Company:</label>
+                    <select id="offerCompany"></select>
+                </div>
+                <div class="form-group">
+                    <label>Job:</label>
+                    <select id="offerJob"></select>
+                </div>
+                <button onclick="generateOffer()">Generate Offer Letter</button>
+            </div>
+
+            <div class="section">
+                <h2>Student Feedback</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Company</th>
+                            <th>Position</th>
+                            <th>Rating</th>
+                            <th>Feedback</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="feedbackList"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let admin = null;
+        let allCompanies = [];
+        let allStudents = [];
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                email: document.getElementById('loginEmail').value,
+                password: document.getElementById('loginPassword').value
+            };
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    admin = result.admin;
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('dashboardSection').style.display = 'block';
+                    document.getElementById('adminName').textContent = admin.name;
+                    loadDashboard();
+                } else {
+                    const msgDiv = document.getElementById('loginMessage');
+                    msgDiv.className = 'message error';
+                    msgDiv.style.display = 'block';
+                    msgDiv.textContent = result.message;
+                }
+            } catch (error) {
+                alert('Error logging in');
+            }
+        });
+
+        async function loadDashboard() {
+            await loadStatistics();
+            await loadPendingCompanies();
+            await loadAllCompanies();
+            await loadAllStudents();
+            await loadFeedback();
+        }
+
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/admin/statistics');
+                const stats = await response.json();
+                
+                document.getElementById('stats').innerHTML = `
+                    <div class="stat-card">
+                        <h3>${stats.totalStudents}</h3>
+                        <p>Total Students</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>${stats.totalCompanies}</h3>
+                        <p>Approved Companies</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>${stats.placedStudents}</h3>
+                        <p>Placed Students</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>${stats.totalJobs}</h3>
+                        <p>Total Jobs</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>${stats.totalApplications}</h3>
+                        <p>Total Applications</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>${stats.placementRate}%</h3>
+                        <p>Placement Rate</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        async function loadPendingCompanies() {
+            try {
+                const response = await fetch('/api/admin/pending-companies');
+                const result = await response.json();
+                
+                const pendingDiv = document.getElementById('pendingCompanies');
+                if (result.companies.length === 0) {
+                    pendingDiv.innerHTML = '<p>No pending approvals.</p>';
+                } else {
+                    pendingDiv.innerHTML = result.companies.map(company => `
+                        <div class="company-card">
+                            <h3>${company.companyName}</h3>
+                            <p><strong>Email:</strong> ${company.email}</p>
+                            <p><strong>Phone:</strong> ${company.phone}</p>
+                            <p><strong>Website:</strong> ${company.website || 'N/A'}</p>
+                            <p><strong>Description:</strong> ${company.description}</p>
+                            <button class="approve-btn" onclick="approveCompany('${company._id}')">Approve</button>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading pending companies:', error);
+            }
+        }
+
+        async function approveCompany(companyId) {
+            try {
+                const response = await fetch(`/api/admin/approve-company/${companyId}`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    alert(result.message);
+                    loadPendingCompanies();
+                    loadAllCompanies();
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                alert('Error approving company');
+            }
+        }
+
+        async function loadAllCompanies() {
+            try {
+                const response = await fetch('/api/admin/companies');
+                const result = await response.json();
+                allCompanies = result.companies;
+                
+                const companiesList = document.getElementById('companiesList');
+                companiesList.innerHTML = result.companies.map(company => `
+                    <tr>
+                        <td>${company.companyName}</td>
+                        <td>${company.email}</td>
+                        <td>${company.phone}</td>
+                        <td>${company.approved ? 'Approved' : 'Pending'}</td>
+                        <td>${company.jobs.length}</td>
+                    </tr>
+                `).join('');
+
+                // Update company dropdowns
+                const approvedCompanies = result.companies.filter(c => c.approved);
+                const driveCompanySelect = document.getElementById('driveCompany');
+                const offerCompanySelect = document.getElementById('offerCompany');
+                
+                driveCompanySelect.innerHTML = '<option value="">Select Company</option>' +
+                    approvedCompanies.map(c => `<option value="${c._id}">${c.companyName}</option>`).join('');
+                
+                offerCompanySelect.innerHTML = '<option value="">Select Company</option>' +
+                    approvedCompanies.map(c => `<option value="${c._id}">${c.companyName}</option>`).join('');
+                
+                offerCompanySelect.addEventListener('change', updateJobsList);
+            } catch (error) {
+                console.error('Error loading companies:', error);
+            }
+        }
+
+        function updateJobsList() {
+            const companyId = document.getElementById('offerCompany').value;
+            const company = allCompanies.find(c => c._id === companyId);
+            const jobSelect = document.getElementById('offerJob');
+            
+            if (company && company.jobs.length > 0) {
+                jobSelect.innerHTML = '<option value="">Select Job</option>' +
+                    company.jobs.map(j => `<option value="${j._id}">${j.jobTitle} (${j.jobType})</option>`).join('');
+            } else {
+                jobSelect.innerHTML = '<option value="">No jobs available</option>';
+            }
+        }
+
+        async function loadAllStudents() {
+            try {
+                const response = await fetch('/api/admin/students');
+                const result = await response.json();
+                allStudents = result.students;
+                
+                const studentsList = document.getElementById('studentsList');
+                studentsList.innerHTML = result.students.map(student => {
+                    const hasOffer = student.appliedJobs.some(job => job.status === 'selected');
+                    return `
+                        <tr>
+                            <td>${student.name}</td>
+                            <td>${student.rollNumber}</td>
+                            <td>${student.branch}</td>
+                            <td>${student.cgpa}</td>
+                            <td>${student.appliedJobs.length}</td>
+                            <td>${hasOffer ? 'Placed' : 'Not Placed'}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading students:', error);
+            }
+        }
+
+        async function scheduleDrive() {
+            const companyId = document.getElementById('driveCompany').value;
+            const driveName = document.getElementById('driveName').value;
+            const driveDate = document.getElementById('driveDate').value;
+            const venue = document.getElementById('driveVenue').value;
+
+            if (!companyId || !driveName || !driveDate || !venue) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/schedule-drive/${companyId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ driveName, driveDate, venue })
+                });
+
+                const result = await response.json();
+                const msgDiv = document.getElementById('driveMessage');
+                
+                if (response.ok) {
+                    msgDiv.className = 'message success';
+                    msgDiv.textContent = result.message;
+                    document.getElementById('driveName').value = '';
+                    document.getElementById('driveDate').value = '';
+                    document.getElementById('driveVenue').value = '';
+                } else {
+                    msgDiv.className = 'message error';
+                    msgDiv.textContent = result.message;
+                }
+            } catch (error) {
+                alert('Error scheduling drive');
+            }
+        }
+
+        async function generateOffer() {
+            const studentEmail = document.getElementById('studentEmail').value;
+            const companyId = document.getElementById('offerCompany').value;
+            const jobId = document.getElementById('offerJob').value;
+
+            if (!studentEmail || !companyId || !jobId) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            const student = allStudents.find(s => s.email === studentEmail);
+            if (!student) {
+                alert('Student not found');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/admin/generate-offer/${student._id}/${companyId}/${jobId}`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+                const msgDiv = document.getElementById('offerMessage');
+                
+                if (response.ok) {
+                    msgDiv.className = 'message success';
+                    msgDiv.textContent = result.message;
+                } else {
+                    msgDiv.className = 'message error';
+                    msgDiv.textContent = result.message;
+                }
+            } catch (error) {
+                alert('Error generating offer letter');
+            }
+        }
+
+        async function loadFeedback() {
+            try {
+                const response = await fetch('/api/admin/feedback');
+                const result = await response.json();
+                
+                const feedbackList = document.getElementById('feedbackList');
+                if (result.feedback.length === 0) {
+                    feedbackList.innerHTML = '<tr><td colspan="6">No feedback submitted yet.</td></tr>';
+                } else {
+                    feedbackList.innerHTML = result.feedback.map(fb => `
+                        <tr>
+                            <td>${fb.studentName}</td>
+                            <td>${fb.companyName}</td>
+                            <td>${fb.jobTitle}</td>
+                            <td>${fb.rating}/5</td>
+                            <td>${fb.feedbackText}</td>
+                            <td>${new Date(fb.submittedDate).toLocaleDateString()}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading feedback:', error);
+            }
+        }
+
+        function logout() {
+            admin = null;
+            document.getElementById('dashboardSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('loginForm').reset();
+        }
+    </script>
+</body>
+</html>
+

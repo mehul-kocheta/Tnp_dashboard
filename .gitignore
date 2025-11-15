@@ -1,0 +1,8 @@
+node_modules/
+uploads/*
+!uploads/.gitkeep
+offers/*
+!offers/.gitkeep
+npm-debug.log
+.DS_Store
+
